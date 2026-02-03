@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge Resources | Business Assets & Tools</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #09090b;
+            color: #fafafa;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        a { color: #ea580c; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        header {
+            background: #18181b;
+            border-bottom: 1px solid #27272a;
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #ea580c;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .logo p {
+            font-size: 12px;
+            color: #71717a;
+        }
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #27272a;
+            border-radius: 8px;
+            color: #a1a1aa;
+            font-size: 14px;
+        }
+        .back-link:hover {
+            background: #3f3f46;
+            color: #fff;
+            text-decoration: none;
+        }
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .page-subtitle {
+            color: #71717a;
+            margin-bottom: 32px;
+        }
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .resource-card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .resource-card:hover {
+            border-color: #3f3f46;
+        }
+        .resource-header {
+            padding: 20px;
+            border-bottom: 1px solid #27272a;
+        }
+        .resource-icon {
+            width: 48px;
+            height: 48px;
+            background: #27272a;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        .resource-header h2 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .resource-header p {
+            font-size: 13px;
+            color: #71717a;
+        }
+        .resource-content {
+            padding: 20px;
+        }
+        .resource-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #27272a;
+        }
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ea580c;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #71717a;
+        }
+        .resource-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .resource-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #27272a;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #e4e4e7;
+            transition: background 0.2s;
+        }
+        .resource-link:hover {
+            background: #3f3f46;
+            text-decoration: none;
+        }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            background: rgba(234, 88, 12, 0.1);
+            color: #ea580c;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-left: auto;
+        }
+        .tag.blue {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        .tag.green {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+        .section-divider {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 16px 0 8px;
+        }
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #27272a;
+        }
+        .section-divider span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #71717a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .quick-actions {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 32px;
+        }
+        .quick-actions h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 10px 16px;
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            color: #e4e4e7;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn:hover {
+            background: #3f3f46;
+            border-color: #52525b;
+        }
+        .action-btn.primary {
+            background: #ea580c;
+            border-color: #ea580c;
+            color: white;
+        }
+        .action-btn.primary:hover {
+            background: #c2410c;
+        }
+        @media (max-width: 1200px) {
+            .resources-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .resources-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📚</div>
+                <div>
+                    <h1>Forge Resources</h1>
+                    <p>Business Assets & Tools</p>
+                </div>
+            </div>
+            <a href="index.html" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <h1 class="page-title">📚 Resource Library</h1>
+        <p class="page-subtitle">All business assets, templates, and tools created by Forge</p>
+
+        <div class="resources-grid">
+            <!-- PORTFOLIO SECTION -->
+            <div class="section-divider" id="outreach"><span>📁 Portfolio & Sales Materials</span></div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">📊</div>
+                    <h2>Sample Competitor Analysis</h2>
+                    <p>Professional deliverable example for prospects</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">5,837</span>
+                            <span class="stat-label">words</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">PDF</span>
+                            <span class="stat-label">format</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="portfolio/sample-competitor-analysis.md" class="resource-link">
+                            📄 View Sample Report
+                            <span class="tag">Sales Tool</span>
+                        </a>
+                        <a href="#" class="resource-link">
+                            💾 Download PDF
+                            <span class="tag green">Ready</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">🌐</div>
+                    <h2>Landing Page Assets</h2>
+                    <p>Complete website copy and HTML</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">6,237</span>
+                            <span class="stat-label">words copy</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">HTML</span>
+                            <span class="stat-label">ready</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="portfolio/landing-page-copy.md" class="resource-link">
+                            📝 View Copy
+                            <span class="tag">Content</span>
+                        </a>
+                        <a href="portfolio/landing-page.html" class="resource-link">
+                            💻 View HTML
+                            <span class="tag blue">Deploy</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">✉️</div>
+                    <h2>Outreach Templates</h2>
+                    <p>7 proven templates for client acquisition</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">7</span>
+                            <span class="stat-label">templates</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">6,525</span>
+                            <span class="stat-label">words</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="portfolio/outreach-templates.md" class="resource-link">
+                            📧 View All Templates
+                            <span class="tag">LinkedIn/Email</span>
+                        </a>
+                        <a href="#" class="resource-link">
+                            🎯 IndieHackers Post
+                            <span class="tag green">Copy Ready</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERVICE DELIVERY -->
+            <div class="section-divider" id="service"><span>🛠️ Service Delivery Tools</span></div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">⚙️</div>
+                    <h2>Monitoring Scripts</h2>
+                    <p>Automated competitor monitoring</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">4,260</span>
+                            <span class="stat-label">lines</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">Bash</span>
+                            <span class="stat-label">scripts</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="service-delivery/setup-monitoring.sh" class="resource-link">
+                            🔧 Setup Script
+                            <span class="tag blue">Auto</span>
+                        </a>
+                        <a href="service-delivery/README.md" class="resource-link">
+                            📖 Documentation
+                            <span class="tag">Guide</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">📋</div>
+                    <h2>Report Generator</h2>
+                    <p>Client report automation</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">Auto</span>
+                            <span class="stat-label">reports</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">PDF</span>
+                            <span class="stat-label">output</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="generate-report.sh" class="resource-link">
+                            📊 Generate Report
+                            <span class="tag">Script</span>
+                        </a>
+                        <a href="templates/follow-up-email.txt" class="resource-link">
+                            ✉️ Follow-up Email
+                            <span class="tag">Template</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESEARCH & STRATEGY -->
+            <div class="section-divider"><span>🔍 Research & Strategy</span></div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">🎯</div>
+                    <h2>Market Research</h2>
+                    <p>Opportunities and competitive analysis</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">4</span>
+                            <span class="stat-label">reports</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">50K</span>
+                            <span class="stat-label">words</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="memory/opportunities/browser-automation-agency.md" class="resource-link">
+                            🤖 Browser Agency Plan
+                            <span class="tag">$20k Goal</span>
+                        </a>
+                        <a href="memory/opportunities/saas-affiliate-research.md" class="resource-link">
+                            💰 SaaS Affiliate Report
+                            <span class="tag">Passive</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">👥</div>
+                    <h2>Prospect Lists</h2>
+                    <p>40 qualified leads for outreach</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">40</span>
+                            <span class="stat-label">companies</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">4</span>
+                            <span class="stat-label">industries</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="prospects/prospect-list.md" class="resource-link">
+                            📋 View Prospect List
+                            <span class="tag">SaaS/E-com</span>
+                        </a>
+                        <a href="#" class="resource-link">
+                            🎯 Priority Targets
+                            <span class="tag green">Hot Leads</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STRATEGY GUIDES -->
+            <div class="section-divider"><span>📖 Strategy Guides</span></div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">🚀</div>
+                    <h2>Easy Wins Strategy</h2>
+                    <p>Fast path to first $300 client</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">9,181</span>
+                            <span class="stat-label">words</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">24hr</span>
+                            <span class="stat-label">to revenue</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="EASY_WINS.md" class="resource-link">
+                            📖 Read Strategy
+                            <span class="tag">Action Plan</span>
+                        </a>
+                        <a href="FIRST_CLIENT_CHECKLIST.md" class="resource-link">
+                            ✅ Day-by-Day Checklist
+                            <span class="tag green">Execute</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">📊</div>
+                    <h2>Execution Summary</h2>
+                    <p>Complete business overview</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">7,748</span>
+                            <span class="stat-label">words</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">Full</span>
+                            <span class="stat-label">plan</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="EXECUTION_SUMMARY.md" class="resource-link">
+                            📄 View Summary
+                            <span class="tag">Overview</span>
+                        </a>
+                        <a href="FINAL_DELIVERABLE.md" class="resource-link">
+                            🎯 Final Deliverable
+                            <span class="tag">Complete</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">🎁</div>
+                    <h2>Surprise Package</h2>
+                    <p>Morning briefing for Stephen</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">4,606</span>
+                            <span class="stat-label">words</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">All</span>
+                            <span class="stat-label">assets</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="SURPRISE_FOR_STEPHEN.md" class="resource-link">
+                            🎉 Read Surprise
+                            <span class="tag">Morning Brief</span>
+                        </a>
+                        <a href="memory/daily/2026-02-02-complete.md" class="resource-link">
+                            📅 Daily Log
+                            <span class="tag">History</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEPLOYMENT -->
+            <div class="section-divider"><span>🚀 Deployment</span></div>
+
+            <div class="resource-card">
+                <div class="resource-header">
+                    <div class="resource-icon">🌐</div>
+                    <h2>Deploy Guides</h2>
+                    <p>Host dashboard anywhere</p>
+                </div>
+                <div class="resource-content">
+                    <div class="resource-stats">
+                        <div class="stat">
+                            <span class="stat-value">4</span>
+                            <span class="stat-label">platforms</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">3</span>
+                            <span class="stat-label">min setup</span>
+                        </div>
+                    </div>
+                    <div class="resource-links">
+                        <a href="dashboard/RENDER_DEPLOY.md" class="resource-link">
+                            ▲ Render Guide
+                            <span class="tag blue">Free</span>
+                        </a>
+                        <a href="dashboard/DEPLOY_GUIDE.md" class="resource-link">
+                            🌐 Netlify Guide
+                            <span class="tag">Free</span>
+                        </a>
+                        <a href="dashboard/GITHUB_PAGES_SETUP.md" class="resource-link">
+                            🐙 GitHub Pages
+                            <span class="tag green">Active</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h3>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #ea580c;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                Quick Actions
+            </h3>
+            <div class="action-buttons">
+                <button class="action-btn primary" onclick="window.location.href='portfolio/outreach-templates.md'">🚀 IndieHackers Post Template</button>
+                <button class="action-btn" onclick="window.location.href='EASY_WINS.md'">💡 Easy Wins Strategy</button>
+                <button class="action-btn" onclick="window.location.href='prospects/prospect-list.md'">👥 View Prospects</button>
+                <button class="action-btn" onclick="window.location.href='service-delivery/setup-monitoring.sh'">⚙️ Setup Monitoring</button>
+                <button class="action-btn" onclick="window.location.href='EXECUTION_SUMMARY.md'">📊 View Full Plan</button>
+                <button class="action-btn" onclick="window.location.href='index.html'">📋 Back to Dashboard</button>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
