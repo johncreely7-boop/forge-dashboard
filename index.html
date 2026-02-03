@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge Command Center</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #09090b;
+            color: #fafafa;
+            min-height: 100vh;
+        }
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-icon {
+            width: 64px;
+            height: 64px;
+            background: #ea580c;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+        }
+        .login-icon svg {
+            width: 32px;
+            height: 32px;
+            color: white;
+        }
+        .login-card h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .login-card p {
+            color: #71717a;
+            margin-bottom: 24px;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: #ea580c;
+        }
+        .login-card button {
+            width: 100%;
+            padding: 12px;
+            background: #ea580c;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .login-card button:hover {
+            background: #c2410c;
+        }
+        .error {
+            color: #ef4444;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+        .hidden { display: none !important; }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+        }
+        .dashboard.active {
+            display: block;
+        }
+        header {
+            background: #18181b;
+            border-bottom: 1px solid #27272a;
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #ea580c;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .logo-text p {
+            font-size: 12px;
+            color: #71717a;
+        }
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #27272a;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-info p {
+            color: #71717a;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .stat-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-icon.green { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+        .stat-icon.orange { background: rgba(234, 88, 12, 0.1); color: #ea580c; }
+        .stat-icon.amber { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .stat-icon.blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .goal-card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .goal-progress-bar {
+            height: 3px;
+        }
+        .goal-content {
+            padding: 20px;
+        }
+        .goal-header {
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .goal-title-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .goal-icon {
+            width: 40px;
+            height: 40px;
+            background: #27272a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .goal-title-section h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .goal-title-section p {
+            font-size: 12px;
+            color: #71717a;
+            margin-top: 2px;
+        }
+        .goal-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .goal-description {
+            color: #a1a1aa;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .progress-container {
+            margin-bottom: 12px;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #71717a;
+            margin-bottom: 6px;
+        }
+        .progress-track {
+            height: 6px;
+            background: #27272a;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .goal-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #27272a;
+        }
+        .goal-footer span:first-child { color: #71717a; }
+        .goal-footer span:last-child { color: #22c55e; font-weight: 600; }
+
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .kanban-column {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .column-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #27272a;
+        }
+        .column-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        .column-count {
+            background: #27272a;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #a1a1aa;
+        }
+        .task-card {
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .task-card.human {
+            border-left: 3px solid #ea580c;
+        }
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        .task-title {
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+        .task-card.human .task-title {
+            color: #fb923c;
+        }
+        .you-badge {
+            background: rgba(234, 88, 12, 0.2);
+            color: #ea580c;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .task-assignee {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .avatar.sf { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+        .avatar.f { background: rgba(234, 88, 12, 0.2); color: #ea580c; }
+        .avatar.a { background: rgba(6, 182, 212, 0.2); color: #06b6d4; }
+        .assignee-name {
+            font-size: 12px;
+            color: #71717a;
+        }
+        .priority-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            border: 1px solid;
+        }
+        .priority-high {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .priority-medium {
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .legend {
+            margin-top: 24px;
+            padding: 16px;
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            display: flex;
+            gap: 24px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #a1a1aa;
+        }
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .goals-grid { grid-template-columns: 1fr; }
+            .kanban-board { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .kanban-board { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+            </div>
+            <h1>Forge Command Center</h1>
+            <p>Private Dashboard</p>
+            <input type="password" id="passwordInput" placeholder="Enter password">
+            <button onclick="login()">Access Dashboard</button>
+            <div class="error hidden" id="errorMsg">Incorrect password</div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: white;">
+                            <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Forge Command Center</h1>
+                        <p>Autonomous Revenue Operations</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div class="status" style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #22c55e;">
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span style="color: #22c55e;">Private</span>
+                    </div>
+                    <div class="status">
+                        <div class="status-dot"></div>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Revenue MTD</p>
+                        <h3>$0</h3>
+                    </div>
+                    <div class="stat-icon green">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Monthly Goal</p>
+                        <h3>$20,000</h3>
+                    </div>
+                    <div class="stat-icon orange">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Active Goals</p>
+                        <h3>3</h3>
+                    </div>
+                    <div class="stat-icon amber">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <p>Total Tasks</p>
+                        <h3>20</h3>
+                    </div>
+                    <div class="stat-icon blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals -->
+            <div style="margin-bottom: 8px;">
+                <div class="section-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #ea580c;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    Active Goals
+                </div>
+            </div>
+            <div class="goals-grid">
+                <div class="goal-card">
+                    <div class="goal-progress-bar" style="background: #ea580c;"></div>
+                    <div class="goal-content">
+                        <div class="goal-header">
+                            <div class="goal-title-section">
+                                <div class="goal-icon">🌐</div>
+                                <div>
+                                    <h3>Browser Automation Agency</h3>
+                                    <p>Forge • COO</p>
+                                </div>
+                            </div>
+                            <span class="goal-badge" style="background: rgba(234, 88, 12, 0.2); color: #ea580c;">80%</span>
+                        </div>
+                        <p class="goal-description">Competitor intelligence and web automation services</p>
+                        <div class="progress-container">
+                            <div class="progress-label">
+                                <span>Progress</span>
+                                <span>8/10 tasks</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: 80%; background: #ea580c;"></div>
+                            </div>
+                        </div>
+                        <div class="goal-footer">
+                            <span>Target</span>
+                            <span>$20,000/month</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="goal-card">
+                    <div class="goal-progress-bar" style="background: #f59e0b;"></div>
+                    <div class="goal-content">
+                        <div class="goal-header">
+                            <div class="goal-title-section">
+                                <div class="goal-icon">🎯</div>
+                                <div>
+                                    <h3>SaaS Affiliate Revenue</h3>
+                                    <p>Forge • Manager</p>
+                                </div>
+                            </div>
+                            <span class="goal-badge" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;">30%</span>
+                        </div>
+                        <p class="goal-description">Passive income through SaaS affiliate programs</p>
+                        <div class="progress-container">
+                            <div class="progress-label">
+                                <span>Progress</span>
+                                <span>2/6 tasks</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: 30%; background: #f59e0b;"></div>
+                            </div>
+                        </div>
+                        <div class="goal-footer">
+                            <span>Target</span>
+                            <span>$1,000/month</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="goal-card">
+                    <div class="goal-progress-bar" style="background: #22c55e;"></div>
+                    <div class="goal-content">
+                        <div class="goal-header">
+                            <div class="goal-title-section">
+                                <div class="goal-icon">📦</div>
+                                <div>
+                                    <h3>Digital Products</h3>
+                                    <p>Forge • Manager</p>
+                                </div>
+                            </div>
+                            <span class="goal-badge" style="background: rgba(34, 197, 94, 0.2); color: #22c55e;">20%</span>
+                        </div>
+                        <p class="goal-description">Notion templates and AI guides</p>
+                        <div class="progress-container">
+                            <div class="progress-label">
+                                <span>Progress</span>
+                                <span>1/5 tasks</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: 20%; background: #22c55e;"></div>
+                            </div>
+                        </div>
+                        <div class="goal-footer">
+                            <span>Target</span>
+                            <span>$500/month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kanban -->
+            <div style="margin-bottom: 8px; margin-top: 24px;">
+                <div class="section-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #3b82f6;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Task Board
+                </div>
+            </div>
+            <div class="kanban-board">
+                <div class="kanban-column">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <span>📦</span>
+                            Backlog
+                        </div>
+                        <span class="column-count">3</span>
+                    </div>
+                    <div class="task-card human">
+                        <div class="task-header">
+                            <span class="task-title">Deploy landing page</span>
+                            <span class="you-badge">YOU</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar sf">SF</div>
+                                <span class="assignee-name">Stephen Ford</span>
+                            </div>
+                            <span class="priority-badge priority-medium">medium</span>
+                        </div>
+                    </div>
+                    <div class="task-card human">
+                        <div class="task-header">
+                            <span class="task-title">Deliver free report</span>
+                            <span class="you-badge">YOU</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar sf">SF</div>
+                                <span class="assignee-name">Stephen Ford</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                    <div class="task-card human">
+                        <div class="task-header">
+                            <span class="task-title">Convert to paid client</span>
+                            <span class="you-badge">YOU</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar sf">SF</div>
+                                <span class="assignee-name">Stephen Ford</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="kanban-column">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <span>🚀</span>
+                            In Progress
+                        </div>
+                        <span class="column-count">3</span>
+                    </div>
+                    <div class="task-card human">
+                        <div class="task-header">
+                            <span class="task-title">Post on IndieHackers</span>
+                            <span class="you-badge">YOU</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar sf">SF</div>
+                                <span class="assignee-name">Stephen Ford</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                    <div class="task-card human">
+                        <div class="task-header">
+                            <span class="task-title">Set up email/Calendly</span>
+                            <span class="you-badge">YOU</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar sf">SF</div>
+                                <span class="assignee-name">Stephen Ford</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-header">
+                            <span class="task-title">Build shadcn dashboard</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar f">F</div>
+                                <span class="assignee-name">Forge</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="kanban-column">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <span>👀</span>
+                            Review
+                        </div>
+                        <span class="column-count">0</span>
+                    </div>
+                </div>
+                <div class="kanban-column">
+                    <div class="column-header">
+                        <div class="column-title">
+                            <span>✅</span>
+                            Complete
+                        </div>
+                        <span class="column-count">4</span>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-header">
+                            <span class="task-title">Complete portfolio assets</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar f">F</div>
+                                <span class="assignee-name">Forge</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-header">
+                            <span class="task-title">Build service scripts</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar f">F</div>
+                                <span class="assignee-name">Forge</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-header">
+                            <span class="task-title">Research 40 prospects</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar a">A1</div>
+                                <span class="assignee-name">Research Agent</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <div class="task-header">
+                            <span class="task-title">Complete market research</span>
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                <div class="avatar a">A2</div>
+                                <span class="assignee-name">Market Agent</span>
+                            </div>
+                            <span class="priority-badge priority-high">high</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f97316;"></div>
+                    <span>Human Task (Stephen)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ea580c;"></div>
+                    <span>Forge (COO)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #06b6d4;"></div>
+                    <span>Agent</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function login() {
+            const password = document.getElementById('passwordInput').value;
+            if (password === 'forge2026') {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.add('active');
+            } else {
+                document.getElementById('errorMsg').classList.remove('hidden');
+            }
+        }
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>
